@@ -15,6 +15,8 @@ Status: speculative catalog; detailed specifications and evidence pending.
 
 ## Dedicated architecture documentation
 
+- [Unified Reproductive Architecture (URA)](URA/README.md)
+
 - [Fractionated Gastrointestinal Waste Liquefaction System (FGWLS)](FGWLS/README.md)
 
 FGWLS discussion includes chamber exit verification and return loops (FGWLS-CELDVRL), FGWLS-CEISSR and FGWLS-IRC. Liquid output and urinary compatibility are design targets, not demonstrated outcomes.
