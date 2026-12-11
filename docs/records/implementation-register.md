@@ -1,0 +1,18 @@
+# Implementation and validation register
+
+Initial record, 2026-12-11.
+
+| Area | Documentation status | Adoption / implementation / validation |
+|---|---|---|
+| Governance and terminology | Initial inventory | Not independently verified |
+| IGTBA and founding lineages | Initial summary | Not independently verified |
+| Biological systems | Initial catalog | Not independently verified |
+| HDCS and taxonomy | Initial summary | Not independently verified |
+| SESI and modeling interfaces | Initial inventory | Not independently verified |
+| Demographic assessment | Initial inventory | Not independently verified |
+
+## Outstanding work
+
+Reconcile full project conversations and original specifications; confirm formal versions, governance parents, decisions and exact abbreviations; inventory interfaces; record retroactive migrations; establish model tests and evidence records. Do not infer completion from a question requesting adoption or implementation.
+
+This initial documentation commit series records a documentation baseline only. It does not implement biological systems, execute simulations, or validate scientific claims.
