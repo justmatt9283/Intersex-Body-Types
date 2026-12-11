@@ -13,6 +13,10 @@ Status: speculative catalog; detailed specifications and evidence pending.
 | ICAUA | Individual Cognitive Accessibility and Utilization Architecture | PMP developmental governance; IGTBA; separate biological and institutional implementation |
 | UFA | Unified Fold Arrangement | LFG sex-specific governance versus IGTBA governance; speech, singing, endurance, animal vocalization |
 
+## Dedicated architecture documentation
+
+- [Fractionated Gastrointestinal Waste Liquefaction System (FGWLS)](FGWLS/README.md)
+
 FGWLS discussion includes chamber exit verification and return loops (FGWLS-CELDVRL), FGWLS-CEISSR and FGWLS-IRC. Liquid output and urinary compatibility are design targets, not demonstrated outcomes.
 
 UFA discussions distinguish speaking and singing frequency ranges, voluntary regulation, vibrato and vocal agility. UFA-HMCR is a proposed relationship-specific call regulation concept; it must preserve voluntary participation. No acoustic performance is verified.
