@@ -1,0 +1,17 @@
+# Documentation index
+
+Version: 0.1.0 | Initial documentation baseline | 2026-12-11
+
+These records summarize available project discussions; they do not certify adoption, implementation or scientific validation.
+
+- [Governance](governance/README.md)
+- [Generational architecture](architecture/IGTBA.md)
+- [Biological systems](biology/README.md)
+- [Species and taxonomy](taxonomy/README.md)
+- [Simulation](simulation/README.md)
+- [Demographic and socioeconomic assessment](assessment/README.md)
+- [Terminology registry](standards/terminology.md)
+- [Specification template](standards/specification-template.md)
+- [Implementation register](records/implementation-register.md)
+
+The repository is the version-controlled documentation location. Chat discussions are not automatically synchronized. All models are speculative and must not be conflated with naturally occurring intersex variations.
