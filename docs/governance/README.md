@@ -6,6 +6,10 @@ PWCH (Project-Wide Coordination Hierarchy) provides project-wide coordination. P
 
 PW-ASA (Project-Wide Abbreviation Standardization Architecture) has been proposed under PWCH, coordinated by PW-SGCL and audited by PW-SACA. PW-TSMF (Project-Wide Terminology Standardization Management Framework) and PW-SSPMA are discussed project-wide standardization mechanisms; their complete specifications require reconciliation.
 
+## Dedicated architecture documentation
+
+- [Project-Wide Coordination Hierarchy (PWCH)](PWCH/README.md)
+
 ## Lifecycle
 
 Record proposal, architectural review, adoption decision, incorporation, implementation, verification and subsequent revision separately. Retroactive incorporation requires a dependency inventory, migration record and review of affected specifications. Fictional demonstration, computational verification and empirical validation are distinct evidence categories. No status advances solely because a proposal is documented.
