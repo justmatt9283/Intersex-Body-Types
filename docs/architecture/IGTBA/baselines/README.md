@@ -1,6 +1,6 @@
 # Inter-Generational Transition Baseline Architecture (IGTBA) — Subordinate baselines
 
-Documentation revision: 0.1.0 | 2026-12-11
+Documentation revision: 0.1.1 | 2026-12-11
 
 Parent: [IGTBA](../../IGTBA.md). The [LFG biological baselines](../../../biology/LFG/README.md) remain separate.
 
@@ -14,6 +14,7 @@ Parent: [IGTBA](../../IGTBA.md). The [LFG biological baselines](../../../biology
 - [Governance and interfaces](interfaces.md)
 - [Demographic assessment](assessment.md)
 - [Requirements](requirements.md)
+- [Sequential functional qualification](qualification/README.md)
 - [Implementation register](implementation.md)
 - [Revision history](CHANGELOG.md)
 
