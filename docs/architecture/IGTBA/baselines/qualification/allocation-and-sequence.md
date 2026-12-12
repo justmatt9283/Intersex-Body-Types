@@ -28,3 +28,7 @@ No automatic transfer of specialized G0 continuity to G1+. Qualification sequenc
 ## Readiness disposition
 
 Existing readiness reconciliation and stability gate reviewed; no new evidence resolves outstanding blockers. Before release, obtain original canonical specifications, approved governance records, versioned executable models, measurable test criteria, reproducible results and applicable review. No functional tests or population simulation executed; no functional award or activation granted. Resume at G1.
+
+## Award ordering clarification
+
+[Latest user-directed award gate](award-and-readiness.md) requires formal award to the correct generation before generation-specific readiness resolution. This supersedes any ambiguous ordering above; G1-first sequence and stability gate remain unchanged.
