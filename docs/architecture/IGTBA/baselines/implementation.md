@@ -15,3 +15,5 @@
 Reconcile original specifications, confirm PW-ASA identifiers and governance, record authorized adoption and incorporation, then separately implement and qualify conceptual models. Preserve source and commit references through proposed PW-SDA and PW-GHCHA coordination.
 
 See [qualification execution record](qualification/README.md).
+
+G1 population stability gate: blocked; no population evidence or approved thresholds. IGTB-G0 and subsequent qualification deferred. See [gate record](qualification/G1-population-stability.md).
