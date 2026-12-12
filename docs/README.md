@@ -9,6 +9,7 @@ These records summarize available project discussions; they do not certify adopt
   - [Project-Wide Source Discussion Architecture (PW-SDA)](governance/PW-SDA/README.md)
   - [Project-Wide Coordination Hierarchy (PWCH)](governance/PWCH/README.md)
 - [Generational architecture](architecture/IGTBA.md)
+  - [IGTBA subordinate baselines](architecture/IGTBA/baselines/README.md)
 - [Biological systems](biology/README.md)
   - [Legacy Founding Generation (LFG) biological baselines](biology/LFG/README.md)
   - [Unified Endocrine Regulation (UER)](biology/UER/README.md)
