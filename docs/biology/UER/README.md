@@ -1,8 +1,8 @@
-# UER
+# Unified Endocrine Regulation (UER)
 
-Documentation revision: 0.1.0 | 2026-12-11
+Documentation revision: 0.1.1 | 2026-12-11
 
-UER is referenced in project discussions as the proposed governing architecture of Reproductive Endocrine Support. Its full standardized name, formal version, parent and adoption history require confirmation.
+UER is referenced in project discussions as the proposed governing architecture of Reproductive Endocrine Support. The [PW-ASA terminology registry](../../standards/terminology.md) records UER as Unified Endocrine Regulation. Its formal version, parent and adoption history require confirmation.
 
 ## Documents
 - [Specification](specification.md)
