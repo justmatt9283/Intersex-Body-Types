@@ -21,6 +21,10 @@ Use least privilege, explicit publication allowlists, review gates, idempotency,
 | Conflict | Divergent revisions require reconciliation |
 | Blocked | Access, approval or privacy prerequisite missing |
 
+## Commit history coordination
+
+The proposed [PW-GHCHA](../PW-GHCHA/README.md) would index verified commit evidence and ancestry, while PW-SDA retains source and decision provenance. Link authorized source references to actual commit identifiers without duplicating private source content. Neither architecture is operationally deployed by this documentation.
+
 ## Deployment prerequisites
 
 Authorized conversation access or export, approved trigger mechanism, repository credentials and permissions, private state storage, review policy, tests and operational monitoring. No automatic trigger, worker, webhook, bidirectional service or credential has been installed by this documentation. Manual authorized GitHub updates remain available.
