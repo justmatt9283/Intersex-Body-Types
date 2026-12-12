@@ -27,6 +27,8 @@ Initial registry; expansions below are supported by available project context. U
 
 Pending full-name verification: TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
 
+IRSS has a [dedicated specification record](../biology/IRSS/specification.md); canonical expansion and registration remain pending.
+
 ## Subordinate baseline identifiers pending verification
 
 - IGTB-G0 — [SSFG baseline reference](../architecture/IGTBA/baselines/IGTB-G0/README.md); full canonical expansion, version and registration approval unverified.
