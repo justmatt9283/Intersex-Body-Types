@@ -7,3 +7,5 @@ Generation: G1. Governing architecture: IGTBA. Canonical baseline identifier, fo
 - [Demographic assessment](../assessment.md)
 
 This is a generation-specific documentation scaffold, not a complete biological specification.
+
+- [Functional qualification readiness record](qualification.md)
