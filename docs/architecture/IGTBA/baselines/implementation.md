@@ -19,3 +19,5 @@ See [qualification execution record](qualification/README.md).
 G1 population stability gate: blocked; no population evidence or approved thresholds. IGTB-G0 and subsequent qualification deferred. See [gate record](qualification/G1-population-stability.md).
 
 Latest [readiness reconciliation](qualification/readiness-reconciliation.md) records resolved documentary scope and sequence checks and outstanding evidence blockers. Functional qualification remains blocked at G1.
+
+Latest [allocation and sequence review](qualification/allocation-and-sequence.md): documentary allocation checked; G1 blocked, LFG-to-SSFG pathway and IGTB-G0 deferred until G1 stability. No functional award.
