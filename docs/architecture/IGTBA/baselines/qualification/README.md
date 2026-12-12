@@ -21,3 +21,7 @@ G1 documentary checks: generation label and IGTBA governance consistent with par
 For each baseline reconcile canonical identity, version, scope and applicable adoption decisions; define system interfaces, inheritance and failure conditions; obtain an implemented conceptual model and approved measurable acceptance criteria; execute reproducible tests and record evidence; obtain applicable review. For G1, establish founding pathway and stability criteria before releasing the IGTB-G0 gate. For IGTB-G0, verify specialized continuity and LFG-to-SSFG eligibility. For G2 onward, verify inherited functions and demographic carryover without double counting.
 
 No functional test or simulation executed; no functional pass, demographic rating or empirical validation awarded. Resume at G1 after missing evidence is supplied.
+
+## Mandatory G1 population stability gate
+
+G1 functional qualification → G1 population establishment → [G1 population stability gate](G1-population-stability.md) → IGTB-G0 qualification → G2 → G3 → subsequent defined baselines. G0 intra-generational continuity must not start until the stability gate passes. Current gate blocked; downstream stages deferred.
