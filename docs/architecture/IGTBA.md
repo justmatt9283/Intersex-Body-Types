@@ -5,7 +5,7 @@ Documentation baseline 0.1.0; not a ratified architecture version.
 ## Generational structure
 
 - G0: founding generation.
-- LFG: Legacy Founding Generation.
+- LFG: Legacy Founding Generation. See [LFG general and sex-specific baselines](../biology/LFG/README.md).
 - SSFG: Self-Sustaining Founding Generation, the proposed IGTBA-governed G0 lineage.
 - G1 and subsequent applicable generations: IGTBA-governed generational development.
 
