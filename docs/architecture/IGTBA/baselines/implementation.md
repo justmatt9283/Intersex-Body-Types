@@ -21,3 +21,5 @@ G1 population stability gate: blocked; no population evidence or approved thresh
 Latest [readiness reconciliation](qualification/readiness-reconciliation.md) records resolved documentary scope and sequence checks and outstanding evidence blockers. Functional qualification remains blocked at G1.
 
 Latest [allocation and sequence review](qualification/allocation-and-sequence.md): documentary allocation checked; G1 blocked, LFG-to-SSFG pathway and IGTB-G0 deferred until G1 stability. No functional award.
+
+Latest [award-before-readiness review](qualification/award-and-readiness.md): G1 formal award blocked; post-award readiness resolution and functional qualification cannot proceed. G1 stability remains mandatory before SSFG pathway activation.
