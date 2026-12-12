@@ -29,6 +29,8 @@ Pending full-name verification: TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, I
 
 ## Pending registration proposals
 
+- PW-GHCHA — Project-Wide GitHub Commit History Architecture ([specification](../governance/PW-GHCHA/specification.md)); canonical approval unverified. This entry is not an approved registration.
+
 - PW-SDA — Project-Wide Source Discussion Architecture ([specification](../governance/PW-SDA/specification.md)); canonical approval unverified. This entry is not an approved registration.
 
 ## PW-ASA canonical registration and GitHub synchronization policy
