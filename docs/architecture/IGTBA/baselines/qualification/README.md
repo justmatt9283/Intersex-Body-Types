@@ -25,3 +25,7 @@ No functional test or simulation executed; no functional pass, demographic ratin
 ## Mandatory G1 population stability gate
 
 G1 functional qualification → G1 population establishment → [G1 population stability gate](G1-population-stability.md) → IGTB-G0 qualification → G2 → G3 → subsequent defined baselines. G0 intra-generational continuity must not start until the stability gate passes. Current gate blocked; downstream stages deferred.
+
+## Latest readiness reconciliation
+
+[Readiness reconciliation review](readiness-reconciliation.md) completed against current baseline records. G1 remains blocked; mandatory stability gate and downstream deferrals preserved. No functional tests executed.
