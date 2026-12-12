@@ -17,3 +17,7 @@ Revised qualification sequence to G1, IGTB-G0, G2, G3 and subsequent defined bas
 ## 0.1.3 — 2026-12-11
 
 Explicit mandatory G1 population stability gate before IGTB-G0 qualification and G0 intra-generational activation; readiness remains blocked. No functional pass awarded.
+
+## 0.1.4 — 2026-12-11
+
+Reconciled generation-to-baseline documentary allocation and explicit LFG-to-SSFG pathway qualification order. G1 readiness remains blocked; no functional awards.
