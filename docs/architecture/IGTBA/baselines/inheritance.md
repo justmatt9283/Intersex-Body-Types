@@ -12,3 +12,7 @@
 IGTBA-HHBTA is proposed to govern human-to-humanoid transition distinct from G0 intra-generational continuity. IGTBA-ILILDCPR proposes compatible intra-lineage and inter-lineage reproduction from G1 onward and demographic carryover preservation. Do not infer genetic mechanisms, universal compatibility or guaranteed viability.
 
 See [URA inheritance](../../../biology/URA/inheritance.md) and [LFG transitions](../../../biology/LFG/inheritance.md).
+
+## Activation constraint
+
+G0 intra-generational continuity must not begin before G1 population stability is established under the [mandatory gate](qualification/G1-population-stability.md). This does not prohibit the founding LFG-to-G1 pathway.
