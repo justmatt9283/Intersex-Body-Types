@@ -27,6 +27,10 @@ Initial registry; expansions below are supported by available project context. U
 
 Pending full-name verification: TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
 
+## Subordinate baseline identifiers pending verification
+
+- IGTB-G0 — [SSFG baseline reference](../architecture/IGTBA/baselines/IGTB-G0/README.md); full canonical expansion, version and registration approval unverified.
+
 ## Pending registration proposals
 
 - PW-GHCHA — Project-Wide GitHub Commit History Architecture ([specification](../governance/PW-GHCHA/specification.md)); canonical approval unverified. This entry is not an approved registration.
