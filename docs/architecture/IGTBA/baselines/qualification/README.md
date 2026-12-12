@@ -33,3 +33,7 @@ G1 functional qualification → G1 population establishment → [G1 population s
 ## Dependency gate review
 
 See [executed documentary dependency checks](dependency-gate-review.md). G1-first sequence retained; all functional gates remain blocked or deferred. LFG-to-SSFG activation additionally requires qualified IGTB-G0 and pathway evidence and authorization.
+
+## Allocation and ordered execution reconciliation
+
+[Current allocation and sequence record](allocation-and-sequence.md) explicitly places LFG-to-SSFG pathway qualification after G1 stability and before IGTB-G0 qualification, with both passes and authorization required before activation. No functional award granted.
