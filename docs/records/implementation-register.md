@@ -11,6 +11,10 @@ Initial record, 2026-12-11.
 | SESI and modeling interfaces | Initial inventory | Not independently verified |
 | Demographic assessment | Initial inventory | Not independently verified |
 
+## Dedicated commit history governance
+
+[PW-GHCHA](../governance/PW-GHCHA/implementation.md): documentation created; adoption, historical incorporation and operational deployment unverified.
+
 ## Outstanding work
 
 Reconcile full project conversations and original specifications; confirm formal versions, governance parents, decisions and exact abbreviations; inventory interfaces; record retroactive migrations; establish model tests and evidence records. Do not infer completion from a question requesting adoption or implementation.
