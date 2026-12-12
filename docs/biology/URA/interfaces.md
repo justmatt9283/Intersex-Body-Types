@@ -2,6 +2,7 @@
 
 | Architecture | Proposed or contextual relationship | Evidence boundary |
 |---|---|---|
+| [UER](../UER/README.md) | Proposed governing architecture of Reproductive Endocrine Support | December 11 proposal; adoption and direct parentage unverified |
 | IGTBA | Generational scope, transition and inheritance rules | Repository context; direct URA parent unverified |
 | IGTB-G0 / IGTBA-G0-IGRCM | Applicable SSFG continuity constraints | Conditional; no automatic URA-wide application |
 | STLBA | Gestational development and birth coordination | Candidate URA interface; exact direct contract unverified |
