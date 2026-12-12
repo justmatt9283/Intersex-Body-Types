@@ -2,6 +2,10 @@
 
 Documentation baseline 0.1.0; not a ratified architecture version.
 
+## Subordinate baseline documentation
+
+See [subordinate baseline registry and specifications](IGTBA/baselines/README.md), including IGTB-G0 and generation-specific records.
+
 ## Generational structure
 
 - G0: founding generation.
