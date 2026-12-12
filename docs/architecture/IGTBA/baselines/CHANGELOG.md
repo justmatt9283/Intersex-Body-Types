@@ -1,5 +1,9 @@
 # IGTBA subordinate baselines — Revision history
 
+## 0.1.1 — 2026-12-11
+
+Executed sequential documentary readiness review; recorded blocked functional gates and proposed test protocol. No functional qualification awarded.
+
 ## 0.1.0 — 2026-12-11
 
 Initial baseline registry, IGTB-G0 specification, G1–G3 scaffolds, later-generation template, inheritance, interfaces, assessment and implementation records.
