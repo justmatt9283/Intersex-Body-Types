@@ -29,3 +29,7 @@ G1 functional qualification → G1 population establishment → [G1 population s
 ## Latest readiness reconciliation
 
 [Readiness reconciliation review](readiness-reconciliation.md) completed against current baseline records. G1 remains blocked; mandatory stability gate and downstream deferrals preserved. No functional tests executed.
+
+## Dependency gate review
+
+See [executed documentary dependency checks](dependency-gate-review.md). G1-first sequence retained; all functional gates remain blocked or deferred. LFG-to-SSFG activation additionally requires qualified IGTB-G0 and pathway evidence and authorization.
