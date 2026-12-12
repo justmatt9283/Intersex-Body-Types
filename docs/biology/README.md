@@ -8,7 +8,7 @@ Status: speculative catalog; detailed specifications and evidence pending.
 | STLBA | Larval offspring development and birth | Gestational capacity, PRSS, IRSS |
 | GSDCOA | Gestational space and developmental optimization | STLBA; exchange interfaces and fluid management |
 | PRSS | Pocket Resource Supply System | Resource provisioning and STLBA coordination |
-| IRSS | Resource supply architecture | STLBA coordination; exact formal definition pending |
+| [IRSS](IRSS/README.md) | Resource supply architecture | STLBA coordination; exact formal definition pending |
 | FGWLS | Fractionated Gastrointestinal Waste Liquefaction System | Legacy G0 baseline; residue conversion, liquid verification, urinary qualification, backflow prevention |
 | ICAUA | Individual Cognitive Accessibility and Utilization Architecture | PMP developmental governance; IGTBA; separate biological and institutional implementation |
 | UFA | Unified Fold Arrangement | LFG sex-specific governance versus IGTBA governance; speech, singing, endurance, animal vocalization |
