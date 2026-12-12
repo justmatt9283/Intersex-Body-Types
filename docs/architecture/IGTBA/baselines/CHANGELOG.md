@@ -13,3 +13,7 @@ Sources: December 2 RRSMRS/CDBAR discussion; December 3 inheritance discussion; 
 ## 0.1.2 — 2026-12-11
 
 Revised qualification sequence to G1, IGTB-G0, G2, G3 and subsequent defined baselines. G1 readiness gate blocked; no functional tests executed. Prior sequence preserved in Git history.
+
+## 0.1.3 — 2026-12-11
+
+Explicit mandatory G1 population stability gate before IGTB-G0 qualification and G0 intra-generational activation; readiness remains blocked. No functional pass awarded.
