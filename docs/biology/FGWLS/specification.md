@@ -8,7 +8,7 @@
 | Documentation revision | 0.1.0 |
 | Classification | Individual-integrated gastrointestinal waste fractionation, biological decomposition, molecular solubilization, urinary-qualified liquid conversion and evacuation |
 | Species | Hypothetical human species |
-| Generational scope | Legacy G0 general baseline; LFG |
+| Generational scope | [Legacy G0 general baseline; LFG](../LFG/general-baseline.md) |
 | Adoption | Proposed conditional permanent architectural adaptation |
 | Incorporation | Proposed retroactive architectural incorporation |
 | Direct governing parent | Unverified |
