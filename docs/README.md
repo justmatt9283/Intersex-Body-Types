@@ -5,6 +5,7 @@ Version: 0.1.0 | Initial documentation baseline | 2026-12-11
 These records summarize available project discussions; they do not certify adoption, implementation or scientific validation.
 
 - [Governance](governance/README.md)
+  - [Project-Wide Source Discussion Architecture (PW-SDA)](governance/PW-SDA/README.md)
   - [Project-Wide Coordination Hierarchy (PWCH)](governance/PWCH/README.md)
 - [Generational architecture](architecture/IGTBA.md)
 - [Biological systems](biology/README.md)
