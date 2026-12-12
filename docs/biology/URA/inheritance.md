@@ -1,6 +1,6 @@
 # URA — Generational and lineage inheritance
 
-Authority reference: [IGTBA baseline](../../architecture/IGTBA.md). This document summarizes proposed coordination, not independent inheritance authorization. See [LFG baseline transition records](../LFG/inheritance.md).
+Authority reference: [IGTBA baseline](../../architecture/IGTBA.md). See also [subordinate baseline inheritance](../../architecture/IGTBA/baselines/inheritance.md). This document summarizes proposed coordination, not independent inheritance authorization. See [LFG baseline transition records](../LFG/inheritance.md).
 
 | Pathway | Project context | Specialized G0 continuity |
 |---|---|---|
