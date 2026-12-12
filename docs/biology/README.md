@@ -15,7 +15,7 @@ Status: speculative catalog; detailed specifications and evidence pending.
 
 ## Dedicated architecture documentation
 
-- [UER](UER/README.md) — proposed endocrine support governance; formal name pending confirmation
+- [Unified Endocrine Regulation (UER)](UER/README.md) — proposed endocrine support governance
 
 - [Unified Reproductive Architecture (URA)](URA/README.md)
 
