@@ -8,3 +8,5 @@
 6. Qualify only the tested scope and release dependent baseline for final review; repeat in order.
 
 Required tests include rejection of G0-only continuity outside its authorized scope, lineage eligibility, interface consistency, viable-state constraints, demographic carryover accounting without double counting, and uncertainty handling. Thresholds and model mechanisms are not yet specified. No test execution is claimed.
+
+For G1, require population establishment and the [population stability gate](G1-population-stability.md) after functional qualification and before IGTB-G0 qualification or G0 intra-generational activation. Missing evidence fails closed.
