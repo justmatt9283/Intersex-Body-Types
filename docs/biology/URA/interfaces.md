@@ -8,7 +8,7 @@
 | STLBA | Gestational development and birth coordination | Candidate URA interface; exact direct contract unverified |
 | GSDCOA | Gestational space, exchange and fluid constraints | Candidate interface through applicable gestational architecture |
 | PRSS | Resource provisioning | STLBA coordination discussed; direct URA interface unverified |
-| IRSS | Resource provisioning | STLBA coordination discussed; direct URA interface unverified |
+| [IRSS](../IRSS/README.md) | Resource provisioning | STLBA coordination discussed; direct URA interface unverified |
 | HDCS | Species classification and species-specific inheritance | Candidate coordination; no real-world hybrid feasibility claim |
 | SESI-SBI | Proposed privacy-preserving simulation biological interface | URA named in November 13 discussion |
 | PWGQMS | Proposed privacy-preserving modeling biological interface | URA named in November 13 discussion |
