@@ -9,7 +9,7 @@
 | Complete canonical subordinate inventory | Unavailable |
 | Formal versions and adoption | Unverified |
 | Biological implementation | Unverified |
-| Functional qualification readiness review | Executed in sequence; first gate blocked |
+| Functional qualification readiness review | Revised G1-first readiness review executed; G1 gate blocked |
 | Functional tests and simulations | Not executed; missing model and specifications |
 
 Reconcile original specifications, confirm PW-ASA identifiers and governance, record authorized adoption and incorporation, then separately implement and qualify conceptual models. Preserve source and commit references through proposed PW-SDA and PW-GHCHA coordination.
