@@ -17,3 +17,5 @@ Reconcile original specifications, confirm PW-ASA identifiers and governance, re
 See [qualification execution record](qualification/README.md).
 
 G1 population stability gate: blocked; no population evidence or approved thresholds. IGTB-G0 and subsequent qualification deferred. See [gate record](qualification/G1-population-stability.md).
+
+Latest [readiness reconciliation](qualification/readiness-reconciliation.md) records resolved documentary scope and sequence checks and outstanding evidence blockers. Functional qualification remains blocked at G1.
