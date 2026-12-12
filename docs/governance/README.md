@@ -8,6 +8,8 @@ PW-ASA (Project-Wide Abbreviation Standardization Architecture) has been propose
 
 ## Dedicated architecture documentation
 
+- [Project-Wide Source Discussion Architecture (PW-SDA)](PW-SDA/README.md) — proposed source traceability and synchronization governance
+
 - [Project-Wide Coordination Hierarchy (PWCH)](PWCH/README.md)
 
 ## Lifecycle
