@@ -1,5 +1,9 @@
 # UER — Revision and source record
 
+## Documentation revision 0.1.1 — 2026-12-11
+
+Corrected the full title and current identity records to Unified Endocrine Regulation (UER), referencing the PW-ASA terminology registry. Formal architecture version and adoption remain unverified. The historical 0.1.0 record below is retained.
+
 ## Documentation revision 0.1.0 — 2026-12-11
 
 Initial dedicated specification, functional domains, governance, interfaces, pathways, proposed requirements, assessment and implementation register.
