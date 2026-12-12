@@ -14,3 +14,7 @@ Authority reference: [IGTBA baseline](../../architecture/IGTBA.md). See also [su
 IGTB-G0 is discussed as SSFG baseline, with IGTBA-G0-IGRCM scoped to that baseline. The proposed last gestational cycle reproductive continuity inheritance rule is restricted to offspring produced via intra-generational reproduction within its applicable scope. This restriction is necessary but not proof that every intra-generational pathway qualifies.
 
 IGTBA-HHBTA addresses proposed human-to-humanoid transition governance; distinguish it from G0 intra-generational continuity. IGTBA-ILILDCPR addresses proposed demographic carryover through compatible intra-lineage and inter-lineage reproduction. Preserve species-specific inheritance and applicable HDCS classification rules. No genetic mechanism, universal compatibility or viability is established.
+
+## Mandatory G1 population stability prerequisite
+
+LFG-to-SSFG activation is prohibited until the [G1 stability gate](../../architecture/IGTBA/baselines/qualification/G1-population-stability.md) passes, IGTB-G0 and the pathway are qualified, and applicable authorization is recorded. This does not gate LFG-to-G1 founding reproduction on SSFG. Current gate blocked.
