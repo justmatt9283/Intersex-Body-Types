@@ -13,6 +13,7 @@ Initial registry; expansions below are supported by available project context. U
 | PRSS | Pocket Resource Supply System |
 | FGWLS | Fractionated Gastrointestinal Waste Liquefaction System |
 | UFA | Unified Fold Arrangement |
+| UER | Unified Endocrine Regulation |
 | PWCH | Project-Wide Coordination Hierarchy |
 | PW-SGCL | Project-Wide Scientific Governance Coordination Layer |
 | PW-SACA | Project-Wide Scientific Architecture Completeness Auditor |
@@ -24,4 +25,4 @@ Initial registry; expansions below are supported by available project context. U
 | IGTBA-ILILDCPR | Intra-Lineage and Inter-Lineage Demographic Carryover Preservation Requirement |
 | SS-CFBC | Species-Specific Canine–Feline Behavioral Compatibility |
 
-Pending full-name verification: UER, TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
+Pending full-name verification: TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
