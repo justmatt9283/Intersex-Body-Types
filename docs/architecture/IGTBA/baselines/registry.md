@@ -13,3 +13,5 @@ LFG is outside this subordinate baseline inventory. Confirm direct governance ed
 ## Allocation review
 
 [Generation allocation reconciliation](qualification/allocation-and-sequence.md) confirms documentary scope matching; canonical identities and functional awards remain unresolved.
+
+[Latest award reconciliation](qualification/award-and-readiness.md): matching documentary assignments reviewed; formal awards pending canonical identity, version and authority evidence.
