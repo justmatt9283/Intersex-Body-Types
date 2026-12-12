@@ -2,10 +2,10 @@
 
 | Property | Record |
 |---|---|
-| Standardized identifier | UER (referenced; registry confirmation pending) |
-| Formal name | Not confirmed |
+| Standardized identifier | UER (registered in the PW-ASA terminology registry) |
+| Formal name | Unified Endocrine Regulation |
 | Architecture version | Not confirmed |
-| Documentation revision | 0.1.0 |
+| Documentation revision | 0.1.1 |
 | Classification | Proposed endocrine regulation and support architecture |
 | Direct governing parent | Unverified |
 | Species and generational scope | Unverified; hypothetical human project context |
