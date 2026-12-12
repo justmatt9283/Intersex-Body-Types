@@ -1,0 +1,7 @@
+# IGTBA subordinate baselines — Revision history
+
+## 0.1.0 — 2026-12-11
+
+Initial baseline registry, IGTB-G0 specification, G1–G3 scaffolds, later-generation template, inheritance, interfaces, assessment and implementation records.
+
+Sources: December 2 RRSMRS/CDBAR discussion; December 3 inheritance discussion; December 10 humanoid transition discussion; December 11 URA governance discussion; November 15 demographic carryover discussion; existing IGTBA, LFG and URA repository records. Original specifications and approval evidence unavailable. New folder structure and local requirements are documentation proposals.
