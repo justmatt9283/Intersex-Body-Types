@@ -3,7 +3,8 @@
 | Item | Status |
 |---|---|
 | Dedicated documentation | Created in this revision |
-| Formal name and architecture version | Unverified |
+| Formal name | Unified Endocrine Regulation — confirmed in PW-ASA terminology registry |
+| Architecture version | Unverified |
 | Direct governing parent and scope | Unverified |
 | Reproductive Endocrine Support governance | Proposed; adoption unverified |
 | TSHBP relationship | Unresolved |
