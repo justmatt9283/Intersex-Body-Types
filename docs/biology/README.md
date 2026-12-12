@@ -15,6 +15,8 @@ Status: speculative catalog; detailed specifications and evidence pending.
 
 ## Dedicated architecture documentation
 
+- [Legacy Founding Generation (LFG) biological baselines](LFG/README.md) — general, male-specific and female-specific profiles
+
 - [Unified Endocrine Regulation (UER)](UER/README.md) — proposed endocrine support governance
 
 - [Unified Reproductive Architecture (URA)](URA/README.md)
