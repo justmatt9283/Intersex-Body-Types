@@ -15,6 +15,10 @@ Initial record, 2026-12-11.
 
 [PW-GHCHA](../governance/PW-GHCHA/implementation.md): documentation created; adoption, historical incorporation and operational deployment unverified.
 
+## LFG biological baselines
+
+[General and sex-specific baseline documentation](../biology/LFG/implementation.md) created; complete original specifications, adoption and biological qualification unverified.
+
 ## Outstanding work
 
 Reconcile full project conversations and original specifications; confirm formal versions, governance parents, decisions and exact abbreviations; inventory interfaces; record retroactive migrations; establish model tests and evidence records. Do not infer completion from a question requesting adoption or implementation.
