@@ -24,4 +24,4 @@ Initial registry; expansions below are supported by available project context. U
 | IGTBA-ILILDCPR | Intra-Lineage and Inter-Lineage Demographic Carryover Preservation Requirement |
 | SS-CFBC | Species-Specific Canine–Feline Behavioral Compatibility |
 
-Pending full-name verification: IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
+Pending full-name verification: UER, TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
