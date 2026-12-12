@@ -27,6 +27,10 @@ Initial registry; expansions below are supported by available project context. U
 
 Pending full-name verification: TSHBP, IRSS, STLBA, GSDCOA, PMP, SESI, PWGQMS, IASL, PW-SSPMA and referenced subcomponents. Preserve established identifiers pending review; record aliases and deprecated spellings separately.
 
+## Pending registration proposals
+
+- PW-SDA — Project-Wide Source Discussion Architecture ([specification](../governance/PW-SDA/specification.md)); canonical approval unverified. This entry is not an approved registration.
+
 ## PW-ASA canonical registration and GitHub synchronization policy
 
 **Governance:** Project-Wide Abbreviation Standardization Architecture (PW-ASA), under the Project-Wide Coordination Hierarchy (PWCH).
