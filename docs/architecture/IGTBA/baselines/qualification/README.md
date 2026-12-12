@@ -37,3 +37,7 @@ See [executed documentary dependency checks](dependency-gate-review.md). G1-firs
 ## Allocation and ordered execution reconciliation
 
 [Current allocation and sequence record](allocation-and-sequence.md) explicitly places LFG-to-SSFG pathway qualification after G1 stability and before IGTB-G0 qualification, with both passes and authorization required before activation. No functional award granted.
+
+## Award-before-readiness execution gate
+
+See [award and post-award readiness](award-and-readiness.md). Formal baseline award precedes generation-specific readiness resolution; G1-first order and stability gate remain mandatory. Current G1 award blocked by missing canonical identity/version evidence.
