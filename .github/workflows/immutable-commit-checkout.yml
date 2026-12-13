@@ -37,7 +37,9 @@ jobs:
             test "$resolved" = "$EXPECTED"
             target="$TRANSPORT_REF"
           fi
-          git init -q snapshot
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
           cd snapshot
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           fetch_exact() {
@@ -59,6 +61,7 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
           test -z "$(git status --porcelain)"
           printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
       - name: Record blocked checkout

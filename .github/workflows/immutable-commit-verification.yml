@@ -9,30 +9,52 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify event commit through GitHub API
+      - name: Retrieve verified immutable snapshot
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+        shell: bash
         run: |
           set -euo pipefail
-          printf 'Event commit: %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .sha)
-          test "$actual" = "$GITHUB_SHA"
-          echo 'API commit identity verified.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Verify checked-out commit and tree
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          expected_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
-          test "$(git rev-parse HEAD^{tree})" = "$expected_tree"
-          git diff --exit-code HEAD
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
           test -z "$(git status --porcelain)"
-          printf 'Verified commit: %s\nVerified tree: %s\n' "$GITHUB_SHA" "$expected_tree" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
       - name: Record verification failure
         if: failure()
         run: echo 'Immutable verification failed; do not substitute a moving branch or promote qualification.' >> "$GITHUB_STEP_SUMMARY"

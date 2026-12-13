@@ -18,34 +18,164 @@ jobs:
   transport:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verify immutable snapshot
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Retrieve verified immutable snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
   functional:
     needs: transport
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Retrieve verified immutable snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/registry.py validate
-      - run: python -m unittest discover -s tests -v
+      - working-directory: snapshot
+        run: python scripts/registry.py validate
+      - working-directory: snapshot
+        run: python -m unittest discover -s tests -v
   operational-fixtures:
     needs: functional
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Retrieve verified immutable snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -p test_registry.py -v
+      - working-directory: snapshot
+        run: python -m unittest discover -s tests -p test_registry.py -v
   evidence:
     if: always()
     needs: [transport, functional, operational-fixtures]
