@@ -25,6 +25,9 @@ def validate():
     archive=ROOT/"legacy-2026-12-12.md"
     for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
         if ident not in seen: errors.append("legacy identifier missing "+ident)
+        else:
+            matches=list(ROOT.glob(f"*/terms/{ident}.md"))
+            if len(matches)!=1 or f"- Formal name: {name}" not in matches[0].read_text().splitlines(): errors.append("legacy name mismatch "+ident)
     if errors: raise ValueError("; ".join(errors))
     return len(seen)
 def register(a):
