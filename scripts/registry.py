@@ -26,6 +26,13 @@ def validate():
                 values=[line[len("- "+key):].strip() for line in s.splitlines() if line.startswith("- "+key)]
                 if len(values)!=1 or not values[0] or (not field.endswith(":") and values[0]!=field.split(":",1)[1].strip()): errors.append("metadata "+label+" "+field)
     if referenced!=set(ROOT.glob("*/terms/*.md")): errors.append("orphan or missing modules")
+    for p in referenced:
+        if not p.is_file(): continue
+        for line in p.read_text().splitlines():
+            if line.startswith("- Entry revision:") and not re.fullmatch(r"- Entry revision: [1-9][0-9]*",line): errors.append("invalid revision "+str(p))
+            if line.startswith("- Related term:"):
+                m=re.fullmatch(r"- Related term: ([A-Z][A-Z0-9-]+)",line)
+                if not m or m[1] not in seen: errors.append("unresolved related term "+str(p))
     archive=ROOT/"legacy-2026-12-12.md"
     for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
         if ident not in seen: errors.append("legacy identifier missing "+ident)
@@ -53,12 +60,38 @@ def register(a):
         if old is None: idx.unlink(missing_ok=True)
         else: idx.write_text(old)
         INDEX.write_text(original); raise
+def amend(a):
+    """Stage a reviewed source correction or related-term addition; preserve identity and status."""
+    if not ID.fullmatch(a.id) or not a.source.strip() or any(c in a.source for c in "\r\n"): raise ValueError("invalid amendment")
+    if subprocess.check_output(["git","status","--porcelain"],text=True).strip(): raise ValueError("clean checkout required")
+    validate()
+    matches=list(ROOT.glob(f"*/terms/{a.id}.md"))
+    if len(matches)!=1: raise ValueError("unknown identifier")
+    p=matches[0]; original=p.read_text()
+    revisions=re.findall(r"^- Entry revision: ([1-9][0-9]*)$",original,re.M)
+    if len(revisions)!=1: raise ValueError("unique entry revision required")
+    updated=re.sub(r"^- Entry revision: [1-9][0-9]*$",f"- Entry revision: {int(revisions[0])+1}",original,flags=re.M)
+    updated+=f"\n- Amendment source: {a.source}\n"
+    if a.related:
+        if not ID.fullmatch(a.related) or a.related==a.id: raise ValueError("invalid related identifier")
+        if f"- Related term: {a.related}" in original.splitlines(): raise ValueError("duplicate related identifier")
+        updated+=f"- Related term: {a.related}\n"
+    try:
+        p.write_text(updated)
+        validate()
+    except Exception:
+        p.write_text(original)
+        raise
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(); sub=parser.add_subparsers(dest="cmd",required=True); sub.add_parser("validate")
     reg=sub.add_parser("register")
     for k in ["id","name","domain","source"]: reg.add_argument("--"+k,required=True)
+    amendment=sub.add_parser("amend")
+    amendment.add_argument("--id",required=True); amendment.add_argument("--source",required=True); amendment.add_argument("--related")
     a=parser.parse_args()
     try:
         if a.cmd=="register": register(a)
+        if a.cmd=="amend": amend(a)
         print("Validated",validate(),"modules")
     except (ValueError,OSError) as e: sys.exit(str(e))

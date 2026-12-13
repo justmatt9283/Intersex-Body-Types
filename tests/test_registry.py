@@ -71,3 +71,26 @@ class RegistryTests(unittest.TestCase):
         p=self.reg.parent/"terminology.md"
         p.write_text(p.read_text()*2)
         self.run_cli("validate",ok=False)
+
+    def test_amend_revision_and_preserve_status(self):
+        self.module.write_text(self.module.read_text()+"- Entry revision: 1\n")
+        self.git("add",".")
+        self.git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","revision")
+        self.run_cli("amend","--id","TEST-A","--source","review fixture")
+        self.assertIn("- Entry revision: 2",self.module.read_text())
+        self.assertIn("- Scientific validation: not asserted",self.module.read_text())
+        self.assertIn("- Registration status: fixture",self.module.read_text())
+    def test_amend_rollback_unresolved_reference(self):
+        self.module.write_text(self.module.read_text()+"- Entry revision: 1\n")
+        self.git("add",".")
+        self.git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","revision")
+        original=self.module.read_text()
+        self.run_cli("amend","--id","TEST-A","--source","review fixture","--related","UNKNOWN",ok=False)
+        self.assertEqual(self.module.read_text(),original)
+        self.assertFalse(self.git("status","--porcelain").strip())
+    def test_invalid_revision(self):
+        self.module.write_text(self.module.read_text()+"- Entry revision: 0\n")
+        self.run_cli("validate",ok=False)
+    def test_unresolved_related(self):
+        self.module.write_text(self.module.read_text()+"- Related term: UNKNOWN\n")
+        self.run_cli("validate",ok=False)
