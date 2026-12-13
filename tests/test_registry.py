@@ -60,3 +60,14 @@ class RegistryTests(unittest.TestCase):
     def test_missing_domain(self):
         (self.reg.parent/"terminology.md").write_text("")
         self.run_cli("validate",ok=False)
+
+    def test_empty_source(self):
+        self.module.write_text(self.module.read_text().replace("- Source: fixture","- Source: "))
+        self.run_cli("validate",ok=False)
+    def test_duplicate_metadata(self):
+        self.module.write_text(self.module.read_text()+"- Source: other\n")
+        self.run_cli("validate",ok=False)
+    def test_duplicate_domain(self):
+        p=self.reg.parent/"terminology.md"
+        p.write_text(p.read_text()*2)
+        self.run_cli("validate",ok=False)

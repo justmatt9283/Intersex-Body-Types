@@ -9,7 +9,9 @@ def links(path):
 def validate():
     errors=[]; seen=set(); referenced=set()
     domains={p.parent.name for p in ROOT.glob("*/index.md")}
-    indexed={target.split("/")[1] for _,target in links(INDEX) if re.fullmatch(r"terminology/[^/]+/index.md",target)}
+    domain_links=[(label,target) for label,target in links(INDEX) if re.fullmatch(r"terminology/[^/]+/index.md",target)]
+    indexed={target.split("/")[1] for _,target in domain_links}
+    if len(domain_links)!=len(indexed) or any(label!=target.split("/")[1] for label,target in domain_links): errors.append("duplicate or mislabeled domain index")
     if domains!=indexed: errors.append("domain index mismatch")
     for d in sorted(domains):
         for label,target in links(ROOT/d/"index.md"):
@@ -20,7 +22,9 @@ def validate():
             if not p.is_file(): errors.append("missing "+str(p)); continue
             s=p.read_text()
             for field in [f"Canonical identifier: {label}",f"Primary domain: {d}","Formal name:","Registration status:","Source:","Scientific validation:"]:
-                if not any(line.startswith("- "+field) and (field.endswith(":") or line=="- "+field) for line in s.splitlines()): errors.append("metadata "+label+" "+field)
+                key=field.split(":")[0]+":"
+                values=[line[len("- "+key):].strip() for line in s.splitlines() if line.startswith("- "+key)]
+                if len(values)!=1 or not values[0] or (not field.endswith(":") and values[0]!=field.split(":",1)[1].strip()): errors.append("metadata "+label+" "+field)
     if referenced!=set(ROOT.glob("*/terms/*.md")): errors.append("orphan or missing modules")
     archive=ROOT/"legacy-2026-12-12.md"
     for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
