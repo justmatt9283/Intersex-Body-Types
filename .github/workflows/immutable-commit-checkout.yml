@@ -1,0 +1,52 @@
+name: Immutable commit checkout
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact commit identifier to retrieve
+        required: true
+        type: string
+      transport_ref:
+        description: Optional full refs/heads/verification/transport/ reference
+        required: false
+        type: string
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED: ${{ inputs.expected_sha || github.sha }}
+      TRANSPORT_REF: ${{ inputs.transport_ref || '' }}
+    steps:
+      - name: Resolve and fetch exact commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          git init -q snapshot
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$target"
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record blocked checkout
+        if: failure()
+        run: echo 'Immutable checkout failed. No moving branch fallback or qualification promotion.' >> "$GITHUB_STEP_SUMMARY"

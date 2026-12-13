@@ -1,0 +1,3 @@
+# Immutable commit checkout
+
+Dedicated transport diagnostic under PW-MTRA-AVR-GVR and EIR. Pushes to main test the event commit; manual dispatch accepts an exact commit and optionally its existing commit-specific transport branch. API identity, fetched object, detached HEAD, tree and clean status must agree. No moving branch fallback. Read-only permissions. The optional reference is not inherently immutable and is checked before and after retrieval. Existing qualification gate remains unchanged until successful execution evidence is available. Creation does not resolve the known transport failure.
