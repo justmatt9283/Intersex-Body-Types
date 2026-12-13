@@ -1,0 +1,2 @@
+# Qualification plan
+Functional: baseline, duplicate identifier, missing module, orphan, metadata mismatch, legacy preservation, new domain, rollback. Operational: authorized registration on isolated branch, reviewed commit, nonforced synchronization, readback, stale-head rejection and recovery. Integrated: PW-ASA approval, PW-TSMF review, PW-RMA record, PW-SDA source and PW-GHCHA ancestry evidence. Historical unresolved approvals remain pending. Independent AVR review and CI execution evidence required. No test execution is asserted by this plan.

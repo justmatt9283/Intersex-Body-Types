@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Validate registry or stage an authorized registration in a clean checkout."""
+import argparse, pathlib, re, sys, subprocess
+ROOT=pathlib.Path("docs/standards/terminology")
+INDEX=ROOT.parent/"terminology.md"
+ID=re.compile(r"[A-Z][A-Z0-9-]+")
+def links(path):
+    return re.findall(r"^\s*- \[([^\]]+)\]\(([^)]+)\)",path.read_text(),re.M)
+def validate():
+    errors=[]; seen=set(); referenced=set()
+    domains={p.parent.name for p in ROOT.glob("*/index.md")}
+    indexed={target.split("/")[1] for _,target in links(INDEX) if re.fullmatch(r"terminology/[^/]+/index.md",target)}
+    if domains!=indexed: errors.append("domain index mismatch")
+    for d in sorted(domains):
+        for label,target in links(ROOT/d/"index.md"):
+            if not ID.fullmatch(label) or target!=f"terms/{label}.md": errors.append("invalid index entry "+label); continue
+            p=ROOT/d/target
+            if label in seen: errors.append("duplicate "+label)
+            seen.add(label); referenced.add(p)
+            if not p.is_file(): errors.append("missing "+str(p)); continue
+            s=p.read_text()
+            for field in [f"Canonical identifier: {label}",f"Primary domain: {d}","Formal name:","Registration status:","Source:","Scientific validation:"]:
+                if not any(line.startswith("- "+field) and (field.endswith(":") or line=="- "+field) for line in s.splitlines()): errors.append("metadata "+label+" "+field)
+    if referenced!=set(ROOT.glob("*/terms/*.md")): errors.append("orphan or missing modules")
+    archive=ROOT/"legacy-2026-12-12.md"
+    for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
+        if ident not in seen: errors.append("legacy identifier missing "+ident)
+    if errors: raise ValueError("; ".join(errors))
+    return len(seen)
+def register(a):
+    if not ID.fullmatch(a.id) or not re.fullmatch(r"[a-z][a-z0-9-]*",a.domain): raise ValueError("invalid identifier/domain")
+    if any("\n" in v or "\r" in v or not v.strip() for v in [a.name,a.source]): raise ValueError("invalid metadata")
+    if subprocess.check_output(["git","status","--porcelain"],text=True).strip(): raise ValueError("clean checkout required")
+    validate()
+    if list(ROOT.glob(f"*/terms/{a.id}.md")): raise ValueError("identifier already exists; use reviewed amendment")
+    d=ROOT/a.domain; idx=d/"index.md"; p=d/"terms"/(a.id+".md")
+    original=INDEX.read_text(); old=idx.read_text() if idx.exists() else None
+    try:
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text(f"# {a.id}\n\n- Canonical identifier: {a.id}\n- Formal name: {a.name}\n- Primary domain: {a.domain}\n- Registration status: approved / pending GitHub synchronization\n- Entry revision: 1\n- Architecture version: Not independently established\n- Source: {a.source}\n- Governing parent: Not independently established\n- Scientific validation: not asserted\n")
+        idx.write_text((old or f"# {a.domain} — Canonical Registry Domain Index\n\n")+f"- [{a.id}](terms/{a.id}.md)\n")
+        if old is None: INDEX.write_text(original+f"\n- [{a.domain}](terminology/{a.domain}/index.md)\n")
+        validate()
+    except Exception:
+        p.unlink(missing_ok=True)
+        if old is None: idx.unlink(missing_ok=True)
+        else: idx.write_text(old)
+        INDEX.write_text(original); raise
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(); sub=parser.add_subparsers(dest="cmd",required=True); sub.add_parser("validate")
+    reg=sub.add_parser("register")
+    for k in ["id","name","domain","source"]: reg.add_argument("--"+k,required=True)
+    a=parser.parse_args()
+    try:
+        if a.cmd=="register": register(a)
+        print("Validated",validate(),"modules")
+    except (ValueError,OSError) as e: sys.exit(str(e))
