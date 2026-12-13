@@ -40,7 +40,21 @@ jobs:
           git init -q snapshot
           cd snapshot
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$target"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
           test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$EXPECTED"
