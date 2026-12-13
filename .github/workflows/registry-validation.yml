@@ -1,21 +1,67 @@
-name: Registry validation
+name: PW-MTRA qualification
 on:
   push:
     paths:
-      - 'docs/standards/terminology*'
-      - 'docs/standards/terminology/**'
+      - 'docs/standards/**'
+      - 'docs/governance/PW-MTRA/**'
+      - 'docs/governance/PW-ASA/**'
       - 'scripts/registry.py'
+      - 'tests/test_registry.py'
       - '.github/workflows/registry-validation.yml'
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
 permissions:
   contents: read
 jobs:
-  validate:
+  transport:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable snapshot
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+  functional:
+    needs: transport
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python scripts/registry.py validate
+      - run: python -m unittest discover -s tests -v
+  operational-fixtures:
+    needs: functional
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_registry.py -v
+  evidence:
+    if: always()
+    needs: [transport, functional, operational-fixtures]
+    runs-on: ubuntu-latest
+    env:
+      TRANSPORT: ${{ needs.transport.result }}
+      FUNCTIONAL: ${{ needs.functional.result }}
+      OPERATIONAL: ${{ needs.operational-fixtures.result }}
+    steps:
+      - name: Record results without granting qualification
+        run: |
+          printf 'Snapshot: %s\nTransport: %s\nFunctional: %s\nOperational fixtures: %s\n' "$GITHUB_SHA" "$TRANSPORT" "$FUNCTIONAL" "$OPERATIONAL" > evidence.txt
+          cat evidence.txt >> "$GITHUB_STEP_SUMMARY"
+          echo 'Live synchronization, integrated governance and independent review require separate evidence.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registry-qualification-evidence
+          path: evidence.txt
+      - run: test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success

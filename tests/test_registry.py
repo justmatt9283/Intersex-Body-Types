@@ -1,0 +1,62 @@
+"""Exercise actual registry utility in disposable repositories."""
+import pathlib, tempfile, shutil, subprocess, unittest
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "scripts/registry.py"
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=pathlib.Path(self.tmp.name)
+        self.reg=self.root/"docs/standards/terminology"
+        self.module=self.reg/"biology/terms/TEST-A.md"
+        self.module.parent.mkdir(parents=True)
+        self.module.write_text("# TEST-A\n- Canonical identifier: TEST-A\n- Formal name: Test Alpha\n- Primary domain: biology\n- Registration status: fixture\n- Source: fixture\n- Scientific validation: not asserted\n")
+        self.index=self.reg/"biology/index.md"
+        self.index.write_text("- [TEST-A](terms/TEST-A.md)\n")
+        (self.reg.parent/"terminology.md").write_text("- [biology](terminology/biology/index.md)\n")
+        (self.reg/"legacy-2026-12-12.md").write_text("| TEST-A | Test Alpha |\n")
+        self.git("init","-q")
+        self.git("add",".")
+        self.git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","fixture")
+    def git(self,*args):
+        return subprocess.check_output(["git",*args],cwd=self.root,text=True)
+    def run_cli(self,*args,ok=True):
+        import sys
+        p=subprocess.run([sys.executable,str(SCRIPT),*args],cwd=self.root,text=True,capture_output=True)
+        self.assertEqual(p.returncode==0,ok,p.stdout+p.stderr)
+        return p
+    def register(self,ident="TEST-B",domain="biology",ok=True):
+        return self.run_cli("register","--id",ident,"--name","Fixture Beta","--domain",domain,"--source","fixture",ok=ok)
+    def test_baseline(self): self.run_cli("validate")
+    def test_duplicate(self):
+        self.index.write_text(self.index.read_text()*2)
+        self.run_cli("validate",ok=False)
+    def test_missing(self):
+        self.module.unlink()
+        self.run_cli("validate",ok=False)
+    def test_orphan(self):
+        shutil.copy(self.module,self.module.with_name("ORPHAN.md"))
+        self.run_cli("validate",ok=False)
+    def test_legacy_name(self):
+        self.module.write_text(self.module.read_text().replace("Test Alpha","Changed"))
+        self.run_cli("validate",ok=False)
+    def test_domain_metadata(self):
+        self.module.write_text(self.module.read_text().replace("domain: biology","domain: other"))
+        self.run_cli("validate",ok=False)
+    def test_existing_domain(self):
+        self.register()
+        self.run_cli("validate")
+    def test_new_domain(self):
+        self.register(domain="fixture")
+        self.run_cli("validate")
+    def test_duplicate_registration(self):
+        self.register(ident="TEST-A",ok=False)
+        self.assertFalse(self.git("status","--porcelain").strip())
+    def test_dirty_checkout(self):
+        self.module.write_text(self.module.read_text()+"\n")
+        self.register(ok=False)
+    def test_missing_source(self):
+        self.module.write_text(self.module.read_text().replace("- Source: fixture\n",""))
+        self.run_cli("validate",ok=False)
+    def test_missing_domain(self):
+        (self.reg.parent/"terminology.md").write_text("")
+        self.run_cli("validate",ok=False)
