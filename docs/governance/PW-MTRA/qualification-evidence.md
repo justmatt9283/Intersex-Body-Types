@@ -5,3 +5,7 @@ Prior commit: 9791fedb162faace49c305e02e98aa6aae5347bdae11a4a265cd600b04a8bf88
 GitHub Actions run 49055409981 failed checkout: remote ref not found; Python validation skipped. Do not bypass immutable checkout. Reconcile Git transport and connector commit identity before operational qualification.
 
 Isolated reconstructed validator core test: valid fixture, duplicate, missing, wrong domain, orphan passed; legacy formal-name mutation was not detected. Corrective validator now compares legacy names exactly; approved future renames require explicit migration policy and evidence. Corrected full repository execution remains unverified. Historical prerequisites and independent AVR review remain open.
+
+## Corrected functional core requalification
+
+Snapshot 19b6c3752515a8723ed5b44f588708d8f0b8f7d381443a1d3d3e5163aed07041. Python execution of transcribed validate() and links() from retrieved script on isolated temporary fixtures: baseline acceptance, duplicate, missing module, incorrect domain, orphan, legacy rename, missing source, missing domain index: 8/8 passed. Not a full checkout or registration test. Second Actions run 49055640115 failed checkout; validation skipped. Local Git checkout unavailable (DNS resolution failed). Repository tree readback confirms 76 modules. Final architectural gate reviewed: BLOCKED by full functional coverage, operational and integrated qualification, prerequisite evidence and independent AVR review. No final pass asserted.
