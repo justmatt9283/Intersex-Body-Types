@@ -9,3 +9,7 @@ Isolated reconstructed validator core test: valid fixture, duplicate, missing, w
 ## Corrected functional core requalification
 
 Snapshot 19b6c3752515a8723ed5b44f588708d8f0b8f7d381443a1d3d3e5163aed07041. Python execution of transcribed validate() and links() from retrieved script on isolated temporary fixtures: baseline acceptance, duplicate, missing module, incorrect domain, orphan, legacy rename, missing source, missing domain index: 8/8 passed. Not a full checkout or registration test. Second Actions run 49055640115 failed checkout; validation skipped. Local Git checkout unavailable (DNS resolution failed). Repository tree readback confirms 76 modules. Final architectural gate reviewed: BLOCKED by full functional coverage, operational and integrated qualification, prerequisite evidence and independent AVR review. No final pass asserted.
+
+## Registration fixture qualification and transport recheck
+
+Executed Python transcription of retrieved register/validate functions in a disposable local Git repository. Five assertions passed: new domain registration, existing domain registration, duplicate rejection, dirty checkout rejection, injected post-write validation failure rollback with clean Git status. No production test identifiers added. Direct git ls-remote failed DNS resolution. Connector readback remains available, but immutable Git transport and independent review are not resolved. Final gate remains blocked. Earlier fixture results are not a substitute for full snapshot execution.
