@@ -1,0 +1,3 @@
+# Prerequisite reconciliation
+
+PW-ASA and PW-TSMF: existing registry and synchronization policy retained; full historical adoption evidence unresolved. PW-RMA: use version-controlled records as minimum manual record interface; full architecture not verified. PW-SDA: use explicit source decision references; historical inventory and automatic synchronization remain unresolved. PW-GHCHA: use commit ancestry and readback; historical ingestion remains unresolved. PW-QQBS is nonblocking. No unsupported historical approvals are inferred. Independent qualification and live workflow execution remain required.

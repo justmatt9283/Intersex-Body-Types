@@ -1,0 +1,3 @@
+# PW-ASA-CARW-v1.0
+
+Permanently adopted and incorporated by 2026-12-12 owner authorization. Reconcile identity and collisions; approve; select primary domain; create or amend module; update domain and main indexes; validate; commit atomically; read back authoritative branch; record source and commit. Completion requires verified synchronization. On failure retain pending status, do not overwrite concurrent changes, reconcile and retry. Historical records remain immutable. PW-TSMF governs terminology quality. PW-MTRA and CARW require joint operational qualification. Manual execution is permitted; automatic event ingestion is not deployed.
