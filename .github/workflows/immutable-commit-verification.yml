@@ -1,0 +1,38 @@
+name: Immutable commit verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify event commit through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf 'Event commit: %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .sha)
+          test "$actual" = "$GITHUB_SHA"
+          echo 'API commit identity verified.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checked-out commit and tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          expected_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          test "$(git rev-parse HEAD^{tree})" = "$expected_tree"
+          git diff --exit-code HEAD
+          test -z "$(git status --porcelain)"
+          printf 'Verified commit: %s\nVerified tree: %s\n' "$GITHUB_SHA" "$expected_tree" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record verification failure
+        if: failure()
+        run: echo 'Immutable verification failed; do not substitute a moving branch or promote qualification.' >> "$GITHUB_STEP_SUMMARY"
