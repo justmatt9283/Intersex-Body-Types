@@ -6,7 +6,7 @@ on:
       - 'docs/governance/PW-MTRA/**'
       - 'docs/governance/PW-ASA/**'
       - 'scripts/registry.py'
-      - 'tests/test_registry.py'
+      - 'tests/**'
       - '.github/workflows/registry-validation.yml'
   pull_request:
   workflow_dispatch:
@@ -23,6 +23,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EXPECTED: ${{ github.sha }}
           TRANSPORT_REF: ""
+          EVENT_REF: ${{ github.ref }}
         shell: bash
         run: |
           set -euo pipefail
@@ -50,12 +51,23 @@ jobs:
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
             fi
-            fallback="refs/heads/verification/transport/$EXPECTED"
-            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
-            test "$resolved" = "$EXPECTED"
-            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
-            fetch_exact "$fallback"
-            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+            recovered=false
+            for fallback in "refs/heads/verification/transport/$EXPECTED" "$EVENT_REF"; do
+              [[ "$fallback" == refs/heads/* || "$fallback" == refs/pull/*/merge ]] || continue
+              if ! resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha); then
+                continue
+              fi
+              [[ "$resolved" == "$EXPECTED" ]] || continue
+              if fetch_exact "$fallback" && [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED" ]]; then
+                recovered=true
+                printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
+            if [[ "$recovered" != true ]]; then
+              echo '::error::Immutable transport unavailable; no verified reference resolved to expected commit.'
+              exit 1
+            fi
           fi
           test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
           git checkout --detach FETCH_HEAD
@@ -73,6 +85,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EXPECTED: ${{ github.sha }}
           TRANSPORT_REF: ""
+          EVENT_REF: ${{ github.ref }}
         shell: bash
         run: |
           set -euo pipefail
@@ -100,12 +113,23 @@ jobs:
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
             fi
-            fallback="refs/heads/verification/transport/$EXPECTED"
-            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
-            test "$resolved" = "$EXPECTED"
-            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
-            fetch_exact "$fallback"
-            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+            recovered=false
+            for fallback in "refs/heads/verification/transport/$EXPECTED" "$EVENT_REF"; do
+              [[ "$fallback" == refs/heads/* || "$fallback" == refs/pull/*/merge ]] || continue
+              if ! resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha); then
+                continue
+              fi
+              [[ "$resolved" == "$EXPECTED" ]] || continue
+              if fetch_exact "$fallback" && [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED" ]]; then
+                recovered=true
+                printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
+            if [[ "$recovered" != true ]]; then
+              echo '::error::Immutable transport unavailable; no verified reference resolved to expected commit.'
+              exit 1
+            fi
           fi
           test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
           git checkout --detach FETCH_HEAD
@@ -130,6 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EXPECTED: ${{ github.sha }}
           TRANSPORT_REF: ""
+          EVENT_REF: ${{ github.ref }}
         shell: bash
         run: |
           set -euo pipefail
@@ -157,12 +182,23 @@ jobs:
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
             fi
-            fallback="refs/heads/verification/transport/$EXPECTED"
-            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
-            test "$resolved" = "$EXPECTED"
-            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
-            fetch_exact "$fallback"
-            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+            recovered=false
+            for fallback in "refs/heads/verification/transport/$EXPECTED" "$EVENT_REF"; do
+              [[ "$fallback" == refs/heads/* || "$fallback" == refs/pull/*/merge ]] || continue
+              if ! resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha); then
+                continue
+              fi
+              [[ "$resolved" == "$EXPECTED" ]] || continue
+              if fetch_exact "$fallback" && [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED" ]]; then
+                recovered=true
+                printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
+            if [[ "$recovered" != true ]]; then
+              echo '::error::Immutable transport unavailable; no verified reference resolved to expected commit.'
+              exit 1
+            fi
           fi
           test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
           git checkout --detach FETCH_HEAD
@@ -192,6 +228,7 @@ jobs:
           echo 'Live synchronization, integrated governance and independent review require separate evidence.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: registry-qualification-evidence
+          name: registry-qualification-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence.txt
+          if-no-files-found: error
       - run: test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success
