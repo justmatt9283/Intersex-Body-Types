@@ -1,0 +1,80 @@
+name: PW-GHCHA commit ingestion
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: pw-ghcha-ingestion-main
+  cancel-in-progress: false
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Retrieve verified immutable snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target"; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            fallback="refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+            fetch_exact "$fallback"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha)" = "$EXPECTED"
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test ingestion
+        working-directory: snapshot
+        run: python3 -m unittest discover -s tests -p test_commit_ingestion.py -v
+      - name: Ingest authoritative ancestry
+        working-directory: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/commit_ingestion.py --repo "$GITHUB_REPOSITORY" --head "$GITHUB_SHA" --ref "$GITHUB_REF" --output ingestion/commits.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: commit-ingestion-${{ github.sha }}
+          path: snapshot/ingestion/commits.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Record failure
+        if: failure()
+        run: echo 'Commit ingestion failed; no complete inventory certified.' >> "$GITHUB_STEP_SUMMARY"
