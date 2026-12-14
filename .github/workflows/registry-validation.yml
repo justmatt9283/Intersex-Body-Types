@@ -212,11 +212,101 @@ jobs:
           python-version: '3.12'
       - working-directory: snapshot
         run: python -m unittest discover -s tests -p test_registry.py -v
+  failure-injection:
+    needs: transport
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [recover, unavailable]
+    steps:
+      - name: Exercise live remote with controlled fetch failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.sha }}
+          TRANSPORT_REF: ""
+          EVENT_REF: ${{ github.ref }}
+          CASE: ${{ matrix.case }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/inject.sh" <<'INJECT'
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .sha)
+          test "$actual" = "$EXPECTED"
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$EXPECTED" --jq .tree.sha)
+          target="$EXPECTED"
+          if [[ -n "$TRANSPORT_REF" ]]; then
+            test "$TRANSPORT_REF" = "refs/heads/verification/transport/$EXPECTED"
+            resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${TRANSPORT_REF#refs/}" --jq .object.sha)
+            test "$resolved" = "$EXPECTED"
+            target="$TRANSPORT_REF"
+          fi
+          case ${#EXPECTED} in 40) format=sha1 ;; 64) format=sha256 ;; *) exit 1 ;; esac
+          git init --object-format="$format" -q snapshot
+          test "$(git -C snapshot rev-parse --show-object-format)" = "$format"
+          cd snapshot
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          fetch_exact() {
+            if [[ "$1" == "$EXPECTED" || "$CASE" == unavailable ]]; then
+              echo "Injected fetch failure: $1"
+              return 128
+            fi
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
+          }
+          if ! fetch_exact "$target" || [[ "$(git rev-parse FETCH_HEAD)" != "$EXPECTED" ]]; then
+            if [[ -n "$TRANSPORT_REF" ]]; then
+              echo 'Explicit transport reference retrieval failed.' >&2
+              exit 1
+            fi
+            recovered=false
+            for fallback in "refs/heads/verification/transport/$EXPECTED" "$EVENT_REF"; do
+              [[ "$fallback" == refs/heads/* || "$fallback" == refs/pull/*/merge ]] || continue
+              if ! resolved=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${fallback#refs/}" --jq .object.sha); then
+                continue
+              fi
+              [[ "$resolved" == "$EXPECTED" ]] || continue
+              if fetch_exact "$fallback" && [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED" ]]; then
+                recovered=true
+                printf 'Using verified transport reference: %s\n' "$fallback" >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
+            if [[ "$recovered" != true ]]; then
+              echo '::error::Immutable transport unavailable; no verified reference resolved to expected commit.'
+              exit 1
+            fi
+          fi
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          git fsck --full
+          test -z "$(git status --porcelain)"
+          printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
+          INJECT
+          set +e
+          bash "$RUNNER_TEMP/inject.sh" > "$RUNNER_TEMP/injection.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/injection.log"
+          grep -F 'Injected fetch failure:' "$RUNNER_TEMP/injection.log"
+          if [[ "$CASE" == recover ]]; then
+            test "$rc" = 0
+            test "$(git -C snapshot rev-parse HEAD)" = "$EXPECTED"
+          else
+            test "$rc" != 0
+            grep -F 'Immutable transport unavailable' "$RUNNER_TEMP/injection.log"
+            test ! -e snapshot/.git/index
+          fi
+          echo "Failure injection $CASE passed" >> "$GITHUB_STEP_SUMMARY"
   evidence:
     if: always()
-    needs: [transport, functional, operational-fixtures]
+    needs: [transport, functional, operational-fixtures, failure-injection]
     runs-on: ubuntu-latest
     env:
+      INJECTION: ${{ needs.failure-injection.result }}
       TRANSPORT: ${{ needs.transport.result }}
       FUNCTIONAL: ${{ needs.functional.result }}
       OPERATIONAL: ${{ needs.operational-fixtures.result }}
@@ -224,6 +314,7 @@ jobs:
       - name: Record results without granting qualification
         run: |
           printf 'Snapshot: %s\nTransport: %s\nFunctional: %s\nOperational fixtures: %s\n' "$GITHUB_SHA" "$TRANSPORT" "$FUNCTIONAL" "$OPERATIONAL" > evidence.txt
+          printf 'Failure injection: %s\n' "$INJECTION" >> evidence.txt
           cat evidence.txt >> "$GITHUB_STEP_SUMMARY"
           echo 'Live synchronization, integrated governance and independent review require separate evidence.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
@@ -231,4 +322,4 @@ jobs:
           name: registry-qualification-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence.txt
           if-no-files-found: error
-      - run: test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success
+      - run: test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success && test "$INJECTION" = success

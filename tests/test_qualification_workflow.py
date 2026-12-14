@@ -8,7 +8,8 @@ class WorkflowTests(unittest.TestCase):
     def test_transport_blocks_identical_and_shell_syntax(self):
         text=pathlib.Path(".github/workflows/registry-validation.yml").read_text()
         blocks=re.findall(r"          set -euo pipefail\n[\s\S]*?          printf 'Verified checkout:.*\n",text)
-        self.assertEqual(len(blocks),3)
+        self.assertEqual(len(blocks),4)
+        blocks=blocks[:3]
         self.assertEqual(len(set(blocks)),1)
         for block in blocks:
             subprocess.run(["bash","-n"],input=block,text=True,check=True)
@@ -16,5 +17,5 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn(required,block)
     def test_dependency_gate_and_retry_artifact(self):
         text=pathlib.Path(".github/workflows/registry-validation.yml").read_text()
-        for required in ('needs: transport','needs: functional','needs: [transport, functional, operational-fixtures]','if: always()','test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success','github.run_attempt','if-no-files-found: error'):
+        for required in ('needs: transport','needs: functional','needs: [transport, functional, operational-fixtures, failure-injection]','if: always()','test "$TRANSPORT" = success && test "$FUNCTIONAL" = success && test "$OPERATIONAL" = success','github.run_attempt','if-no-files-found: error'):
             self.assertIn(required,text)
