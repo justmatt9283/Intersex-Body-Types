@@ -1,0 +1,3 @@
+# Functional priority execution — second increment
+
+Prior qualification runs 17 and 18 and ingestion run 3 completed successfully. Implemented restricted lifecycle transition staging with evidence and revision increment, and secondary domain reference creation/validation without duplicate modules. Local synchronization award deliberately rejected; remote evidence required. Existing legacy statuses unchanged. Secondary references use references.md beside each domain index; index navigation integration remains outstanding. Four new fixture tests. Durable crash recovery, safe repair and authoritative inventory discovery remain outstanding. Source evidence strings are not authenticated approvals. No full implementation or qualification asserted.

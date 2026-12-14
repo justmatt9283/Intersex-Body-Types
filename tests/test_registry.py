@@ -116,3 +116,23 @@ class RegistryTests(unittest.TestCase):
     def test_reconcile_read_only(self):
         self.run_cli("reconcile")
         self.assertFalse(self.git("status","--porcelain").strip())
+
+    def test_transition_reviewed(self):
+        self.module.write_text(self.module.read_text().replace("Registration status: fixture","Registration status: proposed"))
+        self.git("add",".")
+        self.git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","proposal")
+        self.run_cli("transition","--id","TEST-A","--status","under reconciliation","--source","review")
+        self.assertIn("- Entry revision: 2",self.module.read_text())
+        self.assertIn("- Scientific validation: not asserted",self.module.read_text())
+    def test_transition_reject_skip(self):
+        self.run_cli("transition","--id","TEST-A","--status","synchronized / verified","--source","review",ok=False)
+    def test_secondary_reference(self):
+        self.register(domain="other")
+        self.git("add",".")
+        self.git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","other")
+        self.run_cli("cross-reference","--id","TEST-A","--domain","other")
+        self.assertIn("../biology/terms/TEST-A.md",(self.reg/"other/references.md").read_text())
+        self.run_cli("validate")
+    def test_secondary_reference_wrong_target(self):
+        (self.reg/"biology/references.md").write_text("- [TEST-A](terms/TEST-A.md)\n")
+        self.run_cli("validate",ok=False)
