@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate registry or stage an authorized registration in a clean checkout."""
-import argparse, pathlib, re, sys, subprocess
+import argparse, pathlib, re, sys, subprocess, json
 ROOT=pathlib.Path("docs/standards/terminology")
 INDEX=ROOT.parent/"terminology.md"
 ID=re.compile(r"[A-Z][A-Z0-9-]+")
@@ -21,24 +21,27 @@ def validate():
             seen.add(label); referenced.add(p)
             if not p.is_file(): errors.append("missing "+str(p)); continue
             s=p.read_text()
-            for field in [f"Canonical identifier: {label}",f"Primary domain: {d}","Formal name:","Registration status:","Source:","Scientific validation:"]:
+            for field in [f"Canonical identifier: {label}",f"Primary domain: {d}","Formal name:","Registration status:","Source:","Scientific validation:","Entry revision:","Architecture version:","Governing parent:"]:
                 key=field.split(":")[0]+":"
                 values=[line[len("- "+key):].strip() for line in s.splitlines() if line.startswith("- "+key)]
                 if len(values)!=1 or not values[0] or (not field.endswith(":") and values[0]!=field.split(":",1)[1].strip()): errors.append("metadata "+label+" "+field)
     if referenced!=set(ROOT.glob("*/terms/*.md")): errors.append("orphan or missing modules")
     for p in referenced:
         if not p.is_file(): continue
-        for line in p.read_text().splitlines():
+        content=p.read_text()
+        related=set()
+        for line in content.splitlines():
             if line.startswith("- Entry revision:") and not re.fullmatch(r"- Entry revision: [1-9][0-9]*",line): errors.append("invalid revision "+str(p))
             if line.startswith("- Related term:"):
                 m=re.fullmatch(r"- Related term: ([A-Z][A-Z0-9-]+)",line)
-                if not m or m[1] not in seen: errors.append("unresolved related term "+str(p))
+                if not m or m[1] not in seen or m[1]==p.stem or m[1] in related: errors.append("invalid related term "+str(p))
+                else: related.add(m[1])
     archive=ROOT/"legacy-2026-12-12.md"
     for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
         if ident not in seen: errors.append("legacy identifier missing "+ident)
         else:
             matches=list(ROOT.glob(f"*/terms/{ident}.md"))
-            if len(matches)!=1 or f"- Formal name: {name}" not in matches[0].read_text().splitlines(): errors.append("legacy name mismatch "+ident)
+            if len(matches)!=1 or not any(f"- {key}: {name}" in matches[0].read_text().splitlines() for key in ("Formal name","Historical name")): errors.append("legacy name mismatch "+ident)
     if errors: raise ValueError("; ".join(errors))
     return len(seen)
 def register(a):
@@ -72,6 +75,13 @@ def amend(a):
     if len(revisions)!=1: raise ValueError("unique entry revision required")
     updated=re.sub(r"^- Entry revision: [1-9][0-9]*$",f"- Entry revision: {int(revisions[0])+1}",original,flags=re.M)
     updated+=f"\n- Amendment source: {a.source}\n"
+    if a.name:
+        if not a.name.strip() or any(c in a.name for c in "\r\n"): raise ValueError("invalid formal name")
+        old=re.search(r"^- Formal name: (.+)$",original,re.M)[1]
+        if old==a.name: raise ValueError("unchanged formal name")
+        if old=="Unresolved": raise ValueError("identity resolution requires separate governance review")
+        updated=re.sub(r"^- Formal name: .+$",lambda _: "- Formal name: "+a.name,updated,flags=re.M)
+        if f"- Historical name: {old}" not in original.splitlines(): updated+=f"- Historical name: {old}\n"
     if a.related:
         if not ID.fullmatch(a.related) or a.related==a.id: raise ValueError("invalid related identifier")
         if f"- Related term: {a.related}" in original.splitlines(): raise ValueError("duplicate related identifier")
@@ -88,10 +98,22 @@ if __name__=="__main__":
     reg=sub.add_parser("register")
     for k in ["id","name","domain","source"]: reg.add_argument("--"+k,required=True)
     amendment=sub.add_parser("amend")
-    amendment.add_argument("--id",required=True); amendment.add_argument("--source",required=True); amendment.add_argument("--related")
+    amendment.add_argument("--id",required=True); amendment.add_argument("--source",required=True); amendment.add_argument("--related"); amendment.add_argument("--name")
+    audit=sub.add_parser("reconcile"); audit.add_argument("--inventory",type=pathlib.Path)
     a=parser.parse_args()
     try:
         if a.cmd=="register": register(a)
         if a.cmd=="amend": amend(a)
-        print("Validated",validate(),"modules")
+        count=validate()
+        if a.cmd=="reconcile":
+            modules={p.stem:p for p in ROOT.glob("*/terms/*.md")}
+            unresolved=sorted(k for k,p in modules.items() if "- Registration status: pending-identity" in p.read_text().splitlines())
+            expected=set()
+            if a.inventory:
+                data=json.loads(a.inventory.read_text())
+                if not isinstance(data,list) or any(not isinstance(x,str) or not ID.fullmatch(x) for x in data): raise ValueError("invalid inventory")
+                expected=set(data)
+            print(json.dumps({"registered":count,"unresolved":unresolved,"missing_from_registry":sorted(expected-modules.keys()),"inventory_supplied":bool(a.inventory),"completeness_verified":False},indent=2))
+            if expected-modules.keys(): sys.exit(1)
+        else: print("Validated",count,"modules")
     except (ValueError,OSError) as e: sys.exit(str(e))
