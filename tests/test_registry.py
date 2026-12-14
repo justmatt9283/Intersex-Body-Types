@@ -136,3 +136,27 @@ class RegistryTests(unittest.TestCase):
     def test_secondary_reference_wrong_target(self):
         (self.reg/"biology/references.md").write_text("- [TEST-A](terms/TEST-A.md)\n")
         self.run_cli("validate",ok=False)
+
+    def test_invalid_main_index_link(self):
+        p=self.reg.parent/"terminology.md"
+        p.write_text(p.read_text()+"- [bad](missing.md)\n")
+        self.run_cli("validate",ok=False)
+    def test_orphan_secondary_index(self):
+        p=self.reg/"other/references.md"
+        p.parent.mkdir()
+        p.write_text("- [TEST-A](../biology/terms/TEST-A.md)\n")
+        self.run_cli("validate",ok=False)
+    def test_empty_legacy_inventory(self):
+        (self.reg/"legacy-2026-12-12.md").write_text("")
+        self.run_cli("validate",ok=False)
+    def test_duplicate_legacy_identifier(self):
+        p=self.reg/"legacy-2026-12-12.md"
+        p.write_text(p.read_text()*2)
+        self.run_cli("validate",ok=False)
+    def test_symlink_module(self):
+        original=self.module.read_text()
+        target=self.root/"outside.md"
+        target.write_text(original)
+        self.module.unlink()
+        self.module.symlink_to(target)
+        self.run_cli("validate",ok=False)

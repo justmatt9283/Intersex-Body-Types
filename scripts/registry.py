@@ -9,11 +9,20 @@ def links(path):
 def validate():
     errors=[]; seen=set(); referenced=set()
     domains={p.parent.name for p in ROOT.glob("*/index.md")}
+    if not domains: errors.append("empty registry")
+    for p in [INDEX,ROOT,*ROOT.rglob("*")]:
+        if p.is_symlink(): errors.append("symlink not permitted "+str(p))
+    if errors: raise ValueError("; ".join(errors))
+    for p in ROOT.glob("*/references.md"):
+        if p.parent.name not in domains: errors.append("orphan secondary index "+str(p))
+    for label,target in links(INDEX):
+        if not re.fullmatch(r"terminology/[a-z][a-z0-9-]*/index.md",target): errors.append("invalid main index entry "+label)
     domain_links=[(label,target) for label,target in links(INDEX) if re.fullmatch(r"terminology/[^/]+/index.md",target)]
     indexed={target.split("/")[1] for _,target in domain_links}
     if len(domain_links)!=len(indexed) or any(label!=target.split("/")[1] for label,target in domain_links): errors.append("duplicate or mislabeled domain index")
     if domains!=indexed: errors.append("domain index mismatch")
     for d in sorted(domains):
+        if not re.fullmatch(r"[a-z][a-z0-9-]*",d): errors.append("invalid domain "+d)
         for label,target in links(ROOT/d/"index.md"):
             if not ID.fullmatch(label) or target!=f"terms/{label}.md": errors.append("invalid index entry "+label); continue
             p=ROOT/d/target
@@ -45,7 +54,10 @@ def validate():
             if len(matches)!=1 or label in labels or target!=f"../{matches[0].parent.parent.name}/terms/{label}.md": errors.append("invalid secondary reference "+label)
             labels.add(label)
     archive=ROOT/"legacy-2026-12-12.md"
-    for ident,name in re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M):
+    legacy_rows=re.findall(r"^\| ([A-Z][A-Z0-9-]+) \| (.+?) \|$",archive.read_text(),re.M)
+    if not legacy_rows: errors.append("empty legacy inventory")
+    if len({ident for ident,_ in legacy_rows})!=len(legacy_rows): errors.append("duplicate legacy identifier")
+    for ident,name in legacy_rows:
         if ident not in seen: errors.append("legacy identifier missing "+ident)
         else:
             matches=list(ROOT.glob(f"*/terms/{ident}.md"))
