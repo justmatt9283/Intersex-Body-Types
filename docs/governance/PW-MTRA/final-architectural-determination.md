@@ -1,0 +1,7 @@
+# PW-MTRA-v1.0 final architectural determination
+
+Reviewed immutable snapshot: d171c2ee60d7d968a81b3a482e6a944af0b649ada69b204c178871022b5284f7.
+
+Evidence: qualification run 49204390969, functional job 151369171929 validated 76 modules and passed 36 test methods (39 scenarios counting four object-format subtests separately). Transport, operational fixtures and evidence jobs passed. Immutable verification 49204390915 and checkout 49204390964 passed. Ingestion run 49204390996 passed six dedicated tests and reported 215 unique commits; artifact 16714345775 published. Artifact contents not independently inspected.
+
+Determination: permanent adoption and retroactive incorporation preserved; structural implementation verified; functional and operational implementation and qualification partial, implemented regression suite passed. Integrated and continuing qualification partial. Full acceptance under PW-MTRA-AVR-FVGR BLOCKED. Outstanding: authenticated lifecycle approvals and remote readback, secondary index navigation, durable interrupted transaction recovery, safe reconciliation repair, authoritative inventory and completeness, live synchronization and failure recovery, supporting governance evidence and independent reviewer signoff. Same assistant as implementation; not independent certification. No scientific validation or lifecycle upgrades inferred. This determination applies to reviewed snapshot, not subsequent changes. Record-only commit does not resolve blockers.
