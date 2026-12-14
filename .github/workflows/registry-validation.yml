@@ -138,7 +138,7 @@ jobs:
           git fsck --full
           test -z "$(git status --porcelain)"
           printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - working-directory: snapshot
@@ -207,7 +207,7 @@ jobs:
           git fsck --full
           test -z "$(git status --porcelain)"
           printf 'Verified checkout: %s\nVerified tree: %s\n' "$EXPECTED" "$tree" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - working-directory: snapshot
@@ -290,16 +290,17 @@ jobs:
           bash "$RUNNER_TEMP/inject.sh" > "$RUNNER_TEMP/injection.log" 2>&1
           rc=$?
           set -e
-          cat "$RUNNER_TEMP/injection.log"
+          sed 's/^::error::/Expected-test diagnostic: /' "$RUNNER_TEMP/injection.log"
           grep -F 'Injected fetch failure:' "$RUNNER_TEMP/injection.log"
           if [[ "$CASE" == recover ]]; then
             test "$rc" = 0
             test "$(git -C snapshot rev-parse HEAD)" = "$EXPECTED"
           else
             test "$rc" != 0
-            grep -F 'Immutable transport unavailable' "$RUNNER_TEMP/injection.log"
+            grep -qF 'Immutable transport unavailable' "$RUNNER_TEMP/injection.log"
             test ! -e snapshot/.git/index
           fi
+          echo "::notice::Failure injection $CASE passed"
           echo "Failure injection $CASE passed" >> "$GITHUB_STEP_SUMMARY"
   evidence:
     if: always()
@@ -317,7 +318,7 @@ jobs:
           printf 'Failure injection: %s\n' "$INJECTION" >> evidence.txt
           cat evidence.txt >> "$GITHUB_STEP_SUMMARY"
           echo 'Live synchronization, integrated governance and independent review require separate evidence.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: registry-qualification-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence.txt
