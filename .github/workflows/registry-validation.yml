@@ -46,7 +46,7 @@ jobs:
           fetch_exact() {
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
           }
-          if ! fetch_exact "$target"; then
+          if ! fetch_exact "$target" || [[ "$(git rev-parse FETCH_HEAD)" != "$EXPECTED" ]]; then
             if [[ -n "$TRANSPORT_REF" ]]; then
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
@@ -108,7 +108,7 @@ jobs:
           fetch_exact() {
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
           }
-          if ! fetch_exact "$target"; then
+          if ! fetch_exact "$target" || [[ "$(git rev-parse FETCH_HEAD)" != "$EXPECTED" ]]; then
             if [[ -n "$TRANSPORT_REF" ]]; then
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
@@ -177,7 +177,7 @@ jobs:
           fetch_exact() {
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$1"
           }
-          if ! fetch_exact "$target"; then
+          if ! fetch_exact "$target" || [[ "$(git rev-parse FETCH_HEAD)" != "$EXPECTED" ]]; then
             if [[ -n "$TRANSPORT_REF" ]]; then
               echo 'Explicit transport reference retrieval failed.' >&2
               exit 1
